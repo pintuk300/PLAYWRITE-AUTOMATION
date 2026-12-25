@@ -1,0 +1,58 @@
+name: Build AutoFillPro Universal (.exe)
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows-exe:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install Python 3.12
+        run: uv python install 3.12
+
+      - name: Sync dependencies from uv.lock
+        run: uv sync --frozen
+
+      - name: Build standalone executable
+        shell: pwsh
+        run: |
+          uv run pyinstaller --noconfirm --clean --windowed --onefile `
+            --name "AutoFillPro-Universal" `
+            --add-data "src/ui;ui" `
+            --collect-all patchright `
+            --hidden-import patchright.sync_api `
+            --hidden-import openpyxl `
+            --hidden-import webview `
+            --hidden-import webview.platforms.edgechromium `
+            --hidden-import webview.platforms.winforms `
+            --hidden-import clr `
+            --paths src `
+            src/main.py
+
+      - name: Upload executable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AutoFillPro-Universal-exe
+          path: dist/AutoFillPro-Universal.exe
+          if-no-files-found: error
+
+      - name: Publish GitHub Release (on version tag)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/AutoFillPro-Universal.exe
+          generate_release_notes: true
