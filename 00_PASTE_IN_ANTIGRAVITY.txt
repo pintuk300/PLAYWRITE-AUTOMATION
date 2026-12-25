@@ -1,0 +1,8 @@
+Read all 5 rule files in `.agent/rules/` (`01-stack-and-zero-bloat.md`, `02-visual-mapper-and-engine.md`, `03-overnight-resilience-and-otp.md`, `04-smart-universal-scraper.md`, `05-ui-dashboard-and-exe-build.md`) completely before writing any code.
+
+Build the complete, production-ready **AutoFillPro Universal v4** (Dual Mode: **AutoFill Mode** + **Smart Scraper Mode**) desktop application strictly following every single rule:
+1. Initialize the project with `uv` (`pyproject.toml`) using ONLY `patchright`, `openpyxl`, `pywebview`, and dev-only `pyinstaller` (STRICT ZERO extra scraping or bloat libraries).
+2. Implement the dedicated single-thread `src/browser_worker.py` (`queue.Queue()` command dispatcher) so `patchright.sync_api` NEVER hits greenlet thread-affinity crashes with `pywebview`.
+3. Implement all modular files in `src/` (`main.py`, `browser_worker.py`, `data_engine.py`, `picker_script.py`, `automation_engine.py`, `scraper_engine.py`, `system_utils.py`, and `src/ui/index.html`, `styles.css`, `app.js`) with 100% working, zero-placeholder code — including Cascading Dropdown auto-wait, Network JSON API Sniffer, 1-Click Table/List Scraper, full Undo/Redo (`Ctrl+Z`/`Ctrl+Y`), `Esc` pick-cancel, Flash Verify, Remove/Replace File, Change URL/Reset Session, Unmark Last Row, Send-to-AutoFill bridge, and Zero-Trace Reset.
+4. Verify BOTH modes locally with a smoke test, then create `build_exe.bat` (using `--collect-all patchright`) and build the final standalone `dist/AutoFillPro-Universal.exe` using system Edge (`channel="msedge"`) with Chrome fallback.
+

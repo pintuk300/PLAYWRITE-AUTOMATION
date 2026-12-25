@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AutoFillPro Universal v4</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-orb bg-orb-cyan"></div>
+  <div class="bg-orb bg-orb-emerald"></div>
+
+  <div class="app-shell">
+    <!-- Top Global Header -->
+    <header class="topbar glass">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">AutoFillPro Universal <span class="badge-v4">v4</span></h1>
+          <p class="brand-sub">Patchright Stealth &bull; Zero-Trace &bull; Dual Mode</p>
+        </div>
+      </div>
+
+      <nav class="mode-switcher" role="tablist" aria-label="Application Mode">
+        <button type="button" class="mode-pill active" id="modeAutofillBtn" data-mode="autofill" role="tab" aria-selected="true">
+          AutoFill Mode
+        </button>
+        <button type="button" class="mode-pill" id="modeScraperBtn" data-mode="scraper" role="tab" aria-selected="false">
+          Smart Scraper Mode
+        </button>
+        <button type="button" class="mode-pill" id="modeRulesBtn" data-mode="rules" role="tab" aria-selected="false">
+          Custom Rule
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <span class="browser-dot" id="browserStateBadge" title="Browser session status">
+          <span class="dot"></span>
+          <span id="browserStateText">Browser Idle</span>
+        </span>
+        <button type="button" class="btn btn-danger-ghost" id="globalResetBtn">
+          New Job / Reset All
+        </button>
+      </div>
+    </header>
+
+    <!-- Active Pick Floating Notice -->
+    <div class="pick-banner glass" id="pickActiveBanner" hidden>
+      <span class="pulse-dot cyan"></span>
+      <span id="pickActiveText">Picking element in browser... press <strong>Esc</strong> to cancel</span>
+      <button type="button" class="btn btn-xs btn-danger" id="cancelPickUiBtn">Cancel Pick</button>
+    </div>
+
+    <!-- ==================== MODE A: AUTOFILL ==================== -->
+    <main id="autofillView" class="workspace">
+      <div class="step-tabs glass" role="tablist" aria-label="AutoFill Steps">
+        <button type="button" class="step-tab active" data-af-tab="setup">
+          <span class="step-num">1</span> <span>Setup &amp; Data</span>
+        </button>
+        <span class="step-connector" aria-hidden="true"></span>
+        <button type="button" class="step-tab" data-af-tab="map">
+          <span class="step-num">2</span> <span>Visual Field Mapping</span>
+        </button>
+        <span class="step-connector" aria-hidden="true"></span>
+        <button type="button" class="step-tab" data-af-tab="run">
+          <span class="step-num">3</span> <span>Live Execution Dashboard</span>
+        </button>
+      </div>
+
+      <!-- Step 1: Setup -->
+      <section id="af-tab-setup" class="tab-panel active">
+        <div class="grid-2">
+          <div class="card glass">
+            <div class="card-head">
+              <h2>Data File (JSON or Excel)</h2>
+              <span class="hint-chip">Universal Columns</span>
+            </div>
+
+            <div class="dropzone" id="afDropzone">
+              <div class="dropzone-icon" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+              </div>
+              <p class="drop-title">Select any <strong>.json</strong> or <strong>.xlsx</strong> file</p>
+              <p class="drop-sub">Auto-detects columns &amp; skips already-completed rows</p>
+              <button type="button" class="btn btn-primary" id="afBrowseFileBtn">Browse Data File</button>
+            </div>
+
+            <div class="file-badge" id="afFileBadge" hidden>
+              <div class="file-meta">
+                <span class="file-name" id="afFileName">file.xlsx</span>
+                <span class="file-path" id="afFilePath"></span>
+              </div>
+              <div class="file-actions">
+                <button type="button" class="btn btn-xs btn-secondary" id="afReplaceFileBtn">Replace</button>
+                <button type="button" class="btn btn-xs btn-danger-ghost" id="afRemoveFileBtn" aria-label="Remove loaded file">&times; Remove</button>
+              </div>
+            </div>
+
+            <div class="form-row" id="afSheetRow" hidden>
+              <label for="afSheetSelect">Excel Sheet</label>
+              <select id="afSheetSelect" class="input"></select>
+            </div>
+
+            <div class="stats-strip stats-strip-4">
+              <div class="mini-stat">
+                <span class="mini-label">Total</span>
+                <strong class="tabular" id="afSetupTotal">0</strong>
+              </div>
+              <div class="mini-stat emerald">
+                <span class="mini-label">Completed</span>
+                <strong class="tabular" id="afSetupCompleted">0</strong>
+              </div>
+              <div class="mini-stat amber">
+                <span class="mini-label">Pending</span>
+                <strong class="tabular" id="afSetupPending">0</strong>
+              </div>
+              <div class="mini-stat danger">
+                <span class="mini-label">Failed</span>
+                <strong class="tabular" id="afSetupFailed">0</strong>
+              </div>
+            </div>
+
+            <div class="notice-banner" id="afDataNotice" role="status" hidden></div>
+          </div>
+
+          <div class="card glass">
+            <div class="card-head">
+              <h2>Target Website &amp; Browser Session</h2>
+              <span class="hint-chip">Chrome / Edge</span>
+            </div>
+
+            <div class="form-row">
+              <label for="afUrlInput">Website URL</label>
+              <input type="text" id="afUrlInput" class="input" placeholder="https://portal.example.gov.in/form" autocomplete="off" />
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="afOpenBrowserBtn">Open Browser</button>
+              <button type="button" class="btn btn-secondary" id="afChangeUrlBtn">Change URL &amp; Reset Session</button>
+            </div>
+
+            <div class="info-box">
+              <strong>How to use:</strong>
+              <ol>
+                <li>Load your JSON or Excel file on the left.</li>
+                <li>Enter target URL and click <strong>Open Browser</strong>. Log in manually if needed.</li>
+                <li>Go to <strong>Step 2</strong> to click-to-map only the fields you want filled.</li>
+              </ol>
+            </div>
+
+            <div class="next-step-bar">
+              <button type="button" class="btn btn-emerald btn-continue" data-goto-af="map">Continue to Visual Field Mapping &rarr;</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Step 2: Visual Field Mapping -->
+      <section id="af-tab-map" class="tab-panel">
+        <div class="toolbar glass">
+          <div class="toolbar-group">
+            <button type="button" class="btn btn-xs btn-secondary" id="afUndoBtn" title="Undo (Ctrl+Z)" disabled>
+              <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+              <span>Undo</span>
+            </button>
+            <button type="button" class="btn btn-xs btn-secondary" id="afRedoBtn" title="Redo (Ctrl+Y)" disabled>
+              <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>
+              <span>Redo</span>
+            </button>
+            <button type="button" class="btn btn-xs btn-danger-ghost" id="afClearAllMapBtn">Clear All</button>
+          </div>
+          <div class="toolbar-group">
+            <span class="preset-badge" id="afPresetBadge" hidden></span>
+            <button type="button" class="btn btn-xs btn-secondary" id="afSavePresetBtn">
+              <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              <span>Save .map.json</span>
+            </button>
+            <button type="button" class="btn btn-xs btn-secondary" id="afLoadPresetBtn">
+              <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+              <span>Load .map.json</span>
+            </button>
+            <button type="button" class="btn btn-xs btn-danger-ghost" id="afUnloadPresetBtn" hidden>Unload Preset</button>
+          </div>
+        </div>
+
+        <div class="card glass section-gap">
+          <div class="card-head">
+            <h2>Selective Field Bindings</h2>
+            <div class="card-head-actions">
+              <label class="toggle-field toggle-compact" title="Automatically bring this app back to the front after picking a field">
+                <input type="checkbox" id="afAutoFocusBack" checked />
+                <span>Auto-focus after pick</span>
+              </label>
+              <button type="button" class="btn btn-xs btn-primary" id="afQuickPickBtn" title="Pick unmapped fields one after another without switching windows">
+                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                <span id="afQuickPickLabel">Quick Pick All</span>
+              </button>
+              <span class="hint-chip" id="afMappedCountChip">0 mapped</span>
+            </div>
+          </div>
+          <p class="section-desc">Only explicitly mapped fields will be filled. <strong>1 click</strong> on the website maps instantly — use <strong>Quick Pick</strong> to map multiple fields back-to-back without switching windows.</p>
+          <div id="afFieldList" class="mapping-list">
+            <div class="empty-state">
+              <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              <span>Load a JSON or Excel file in Step 1 to see your dynamic columns here.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Multi-Step Form Wizard (Optional: 1, 2, 3, 4, 5+ Next buttons before Final Submit) -->
+        <div class="card glass section-gap" id="afWizardCard">
+          <div class="card-head">
+            <h2>Multi-Step Form Flow (Next &rarr; Submit)</h2>
+            <div class="card-head-actions">
+              <span class="hint-chip" id="afWizardCountChip">1 step (Simple Form)</span>
+              <button type="button" class="btn btn-xs btn-secondary" id="afWizardQuickPickBtn" hidden title="Pick every missing Next button + Submit back-to-back in Chrome">
+                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                <span id="afWizardQuickPickLabel">Quick Pick Nexts</span>
+              </button>
+              <button type="button" class="btn btn-xs btn-primary" id="afAddWizardStepBtn" title="Add a Next button step before the Final Submit button">
+                + Add Next Step
+              </button>
+            </div>
+          </div>
+          <div class="wizard-presets" id="afWizardPresets" role="group" aria-label="Quick form step templates">
+            <span class="wizard-preset-label">Quick Setup:</span>
+            <button type="button" class="wiz-preset-btn active" data-wiz-steps="1">Simple (1)</button>
+            <button type="button" class="wiz-preset-btn" data-wiz-steps="2">2 Steps</button>
+            <button type="button" class="wiz-preset-btn" data-wiz-steps="3">3 Steps</button>
+            <button type="button" class="wiz-preset-btn" data-wiz-steps="4">4 Steps (3 Next)</button>
+            <button type="button" class="wiz-preset-btn" data-wiz-steps="6">6 Steps (5 Next)</button>
+          </div>
+          <p class="section-desc" id="afWizardHint">
+            Single-page form? Keep <strong>Simple (1)</strong>. For multi-page forms with Next buttons before Submit, click a preset above or <strong>+ Add Next Step</strong>.
+          </p>
+          <div id="afWizardFlowBar" class="wizard-flow-bar" hidden></div>
+          <div id="afWizardList" class="wizard-list"></div>
+        </div>
+
+        <div class="card glass section-gap">
+          <div class="card-head">
+            <h2>Action &amp; Verification Slots</h2>
+            <span class="hint-chip">Click-to-Map</span>
+          </div>
+          <div class="slots-grid" id="afSpecialSlots"></div>
+          <div class="next-step-bar">
+            <button type="button" class="btn btn-emerald btn-continue" data-goto-af="run">Continue to Live Execution &rarr;</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Step 3: Live Execution Dashboard -->
+      <section id="af-tab-run" class="tab-panel">
+        <div class="otp-banner" id="afOtpBanner" hidden>
+          <span class="pulse-dot amber"></span>
+          <span id="afOtpText">OTP / CAPTCHA Detected — Solve in Browser, then click Resume</span>
+          <button type="button" class="btn btn-xs btn-emerald" id="afOtpResumeBtn">Resume Now</button>
+        </div>
+
+        <div class="notice-banner" id="afRunDuplicateNotice" role="status" hidden></div>
+
+        <!-- Pre-Flight Readiness Strip -->
+        <div class="preflight-strip glass" id="afPreflightStrip" aria-label="Pre-flight readiness checklist"></div>
+
+        <!-- Actionable Error / Missing-Field Diagnostic Card -->
+        <div class="issue-card" id="afIssueCard" role="alert" hidden>
+          <div class="issue-body">
+            <div class="issue-title" id="afIssueTitle">Issue detected</div>
+            <div class="issue-reason" id="afIssueReason"></div>
+            <div class="issue-hint" id="afIssueHint"></div>
+          </div>
+          <div class="issue-actions" id="afIssueActions"></div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card glass">
+            <span class="kpi-label">Total Count</span>
+            <strong class="kpi-value tabular" id="afKpiTotal">0</strong>
+          </div>
+          <div class="kpi-card glass kpi-emerald" id="afCompletedCard">
+            <div class="kpi-head-row">
+              <span class="kpi-label">Completed Count</span>
+              <span class="state-chip idle" id="afCompletedChip"><span class="chip-dot"></span><span id="afCompletedChipText">READY</span></span>
+            </div>
+            <strong class="kpi-value tabular" id="afKpiCompleted">0</strong>
+          </div>
+          <div class="kpi-card glass kpi-amber">
+            <span class="kpi-label">Remaining Count</span>
+            <strong class="kpi-value tabular" id="afKpiRemaining">0</strong>
+            <span class="kpi-sub tabular" id="afKpiFailedSub">Failed: 0</span>
+          </div>
+          <div class="kpi-card glass kpi-cyan" id="afTimerCard">
+            <div class="kpi-head-row">
+              <span class="kpi-label" id="afTimerLabel">Live Clock / ETA</span>
+              <span class="state-chip idle" id="afTimerChip"><span class="chip-dot"></span><span id="afTimerChipText">IDLE</span></span>
+            </div>
+            <strong class="kpi-value tabular" id="afKpiEta">00:00</strong>
+            <span class="kpi-sub tabular" id="afKpiElapsed">Elapsed: 00:00</span>
+          </div>
+        </div>
+
+        <div class="card glass section-gap" id="afRunCard">
+          <div class="status-row">
+            <div class="status-left">
+              <span class="status-pill ready" id="afStatusPill">READY</span>
+              <span class="status-detail" id="afStatusDetail">Idle</span>
+            </div>
+            <div class="status-right tabular">
+              <span id="afCurrentRow">Row: -</span> &bull;
+              <span id="afElapsedInline">Time: 00:00</span> &bull;
+              <span id="afSpeedRpm">0.0 rows/min</span> &bull;
+              <span id="afProgressPct">0.0%</span>
+            </div>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="afProgressBar" style="width: 0%"></div>
+          </div>
+
+          <div class="controls-bar">
+            <button type="button" class="btn btn-secondary" id="afTestOneBtn">Test 1 Row</button>
+            <button type="button" class="btn btn-emerald" id="afStartAllBtn">Start All</button>
+            <button type="button" class="btn btn-amber" id="afPauseResumeBtn" disabled>Pause</button>
+            <button type="button" class="btn btn-danger" id="afStopBtn" disabled>Stop</button>
+            <button type="button" class="btn btn-amber" id="afRetryFailedBtn" disabled>Retry Failed (0)</button>
+            <button type="button" class="btn btn-secondary" id="afUnmarkLastBtn">Unmark Last Row</button>
+          </div>
+
+          <div class="settings-row">
+            <label class="inline-field">
+              <span>Speed Mode</span>
+              <select id="afPacingSelect" class="input input-sm">
+                <option value="superfast" selected>SuperFast (Adaptive Wait)</option>
+                <option value="fast">Fast (0ms)</option>
+                <option value="normal">Normal (150ms)</option>
+                <option value="human">Human-Safe (Jitter)</option>
+              </select>
+            </label>
+            <label class="inline-field">
+              <span>Max Server Wait</span>
+              <select id="afTimeoutSelect" class="input input-sm">
+                <option value="60000">1 min</option>
+                <option value="180000">3 min</option>
+                <option value="300000">5 min</option>
+                <option value="600000" selected>10 min (Default)</option>
+                <option value="900000">15 min (Max)</option>
+              </select>
+            </label>
+            <label class="inline-field">
+              <span>Auto-Retries / Row</span>
+              <select id="afMaxRetriesSelect" class="input input-sm">
+                <option value="0">0 (Off)</option>
+                <option value="1">1 Retry</option>
+                <option value="2" selected>2 Retries (Default)</option>
+                <option value="3">3 Retries</option>
+              </select>
+            </label>
+            <label class="toggle-field">
+              <input type="checkbox" id="afSkipFailed" checked />
+              <span>Auto-Skip Failed &amp; Continue</span>
+            </label>
+            <label class="toggle-field">
+              <input type="checkbox" id="afAutoResumeOtp" checked />
+              <span>Auto-Resume after OTP</span>
+            </label>
+            <label class="toggle-field">
+              <input type="checkbox" id="afDebugSnapshot" />
+              <span>Debug Snapshot on Error</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="card glass section-gap">
+          <div class="card-head">
+            <h2>Live Activity Log (In-RAM)</h2>
+            <button type="button" class="btn btn-xs btn-secondary" id="afClearLogBtn">Clear Log</button>
+          </div>
+          <div class="log-box" id="afLogBox"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== MODE B: SMART SCRAPER ==================== -->
+    <main id="scraperView" class="workspace" hidden>
+      <div class="step-tabs glass" role="tablist" aria-label="Scraper Steps">
+        <button type="button" class="step-tab active" data-sc-tab="source">
+          <span class="step-num">1</span> <span>Source &amp; Output</span>
+        </button>
+        <span class="step-connector" aria-hidden="true"></span>
+        <button type="button" class="step-tab" data-sc-tab="select">
+          <span class="step-num">2</span> <span>Visual Data Selection</span>
+        </button>
+        <span class="step-connector" aria-hidden="true"></span>
+        <button type="button" class="step-tab" data-sc-tab="run">
+          <span class="step-num">3</span> <span>Live Scraper Dashboard</span>
+        </button>
+      </div>
+
+      <!-- Step 1: Source & Output -->
+      <section id="sc-tab-source" class="tab-panel active">
+        <div class="grid-2">
+          <div class="card glass">
+            <div class="card-head">
+              <h2>Target Website</h2>
+              <span class="hint-chip">Passive API Sniffer Active</span>
+            </div>
+            <div class="form-row">
+              <label for="scUrlInput">Website URL</label>
+              <input type="text" id="scUrlInput" class="input" placeholder="https://example.com/directory" autocomplete="off" />
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="scOpenBrowserBtn">Open Browser</button>
+              <button type="button" class="btn btn-secondary" id="scChangeUrlBtn">Change URL &amp; Reset</button>
+            </div>
+            <div class="info-box">
+              <strong>3 Smart Extraction Engines:</strong>
+              <ul>
+                <li><strong>1-Click Whole Table Grab:</strong> Instant HTML table extraction.</li>
+                <li><strong>Repeating List / Card Picker:</strong> Auto-detects siblings &amp; extracts Text/Link/Image.</li>
+                <li><strong>Network JSON API Sniffer:</strong> Captures clean SPA XHR/Fetch API arrays directly.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="card glass">
+            <div class="card-head">
+              <h2>Output File Settings</h2>
+              <span class="hint-chip">Atomic Save</span>
+            </div>
+            <div class="form-row">
+              <label for="scFormatSelect">Output Format</label>
+              <select id="scFormatSelect" class="input">
+                <option value="xlsx" selected>Excel Workbook (.xlsx — Styled)</option>
+                <option value="json">JSON Array (.json)</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="scOutputPath">Output File Path (Optional — auto-named if empty)</label>
+              <div class="input-with-btn">
+                <input type="text" id="scOutputPath" class="input" placeholder="Choose where to save scraped file..." />
+                <button type="button" class="btn btn-secondary" id="scPickOutputBtn">Browse</button>
+                <button type="button" class="btn btn-danger-ghost" id="scClearOutputBtn" aria-label="Clear output path">&times;</button>
+              </div>
+            </div>
+            <div class="next-step-bar">
+              <button type="button" class="btn btn-emerald btn-continue" data-goto-sc="select">Continue to Visual Selection &rarr;</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Step 2: Visual Data Selection -->
+      <section id="sc-tab-select" class="tab-panel">
+        <div class="toolbar glass">
+          <div class="toolbar-group">
+            <button type="button" class="btn btn-xs btn-secondary" id="scUndoBtn" title="Undo (Ctrl+Z)" disabled>
+              <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+              <span>Undo</span>
+            </button>
+            <button type="button" class="btn btn-xs btn-secondary" id="scRedoBtn" title="Redo (Ctrl+Y)" disabled>
+              <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>
+              <span>Redo</span>
+            </button>
+            <button type="button" class="btn btn-xs btn-primary" id="scGrabTableBtn">1-Click Grab Table</button>
+            <button type="button" class="btn btn-xs btn-cyan" id="scToggleApiBtn">API JSON Sniffer (<span id="scApiCount">0</span>)</button>
+            <button type="button" class="btn btn-xs btn-emerald" id="scAddColBtn">+ Add Column</button>
+            <button type="button" class="btn btn-xs btn-danger-ghost" id="scClearAllBtn">Clear All</button>
+          </div>
+          <div class="toolbar-group">
+            <span class="preset-badge" id="scPresetBadge" hidden></span>
+            <button type="button" class="btn btn-xs btn-secondary" id="scSavePresetBtn">
+              <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              <span>Save .scrape.json</span>
+            </button>
+            <button type="button" class="btn btn-xs btn-secondary" id="scLoadPresetBtn">
+              <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+              <span>Load .scrape.json</span>
+            </button>
+            <button type="button" class="btn btn-xs btn-danger-ghost" id="scUnloadPresetBtn" hidden>Unload Recipe</button>
+          </div>
+        </div>
+
+        <!-- Mode Indicator Strip -->
+        <div class="card glass section-gap" id="scTablePanel" hidden>
+          <div class="card-head">
+            <h2>Grabbed HTML Table</h2>
+            <button type="button" class="btn btn-xs btn-danger-ghost" id="scClearTableBtn">&times; Remove Table</button>
+          </div>
+          <p class="section-desc" id="scTableInfo"></p>
+          <div class="checkbox-chips" id="scTableCols"></div>
+        </div>
+
+        <!-- API Sniffer Panel -->
+        <div class="card glass section-gap" id="scApiPanel" hidden>
+          <div class="card-head">
+            <h2>Network JSON API Sniffer (RAM Only — Last 20)</h2>
+            <div class="toolbar-group">
+              <button type="button" class="btn btn-xs btn-secondary" id="scRefreshApiBtn">Refresh</button>
+              <button type="button" class="btn btn-xs btn-danger-ghost" id="scClearApiBtn">Clear</button>
+            </div>
+          </div>
+          <p class="section-desc">Browse or paginate the site in the open browser — clean XHR/Fetch JSON arrays appear here automatically.</p>
+          <div id="scApiList" class="api-list">
+            <div class="empty-state">No JSON array API responses captured yet.</div>
+          </div>
+          <div id="scApiSelectedPanel" hidden>
+            <hr class="divider" />
+            <p class="section-desc" id="scApiSelectedInfo"></p>
+            <div class="checkbox-chips" id="scApiSelectedCols"></div>
+          </div>
+        </div>
+
+        <!-- Custom Column List Picker -->
+        <div class="card glass section-gap">
+          <div class="card-head">
+            <h2>Custom Columns (Repeating List / Card Detector)</h2>
+            <span class="hint-chip" id="scActiveModeChip">List Mode</span>
+          </div>
+          <div id="scColumnList" class="mapping-list">
+            <div class="empty-state"><span>Click <strong>+ Add Column</strong> to pick repeating cards, or use <strong>1-Click Grab Table</strong> / <strong>API JSON Sniffer</strong>.</span></div>
+          </div>
+        </div>
+
+        <!-- Pagination -->
+        <div class="card glass section-gap">
+          <div class="card-head">
+            <h2>Pagination &amp; Infinite Scroll</h2>
+            <span class="hint-chip">Optional</span>
+          </div>
+          <div class="settings-row">
+            <label class="inline-field">
+              <span>Pagination Mode</span>
+              <select id="scPaginationMode" class="input input-sm">
+                <option value="single">Single Page Only</option>
+                <option value="next">Click Next Page Button</option>
+                <option value="load_more">Click Load More Button</option>
+                <option value="scroll">Infinite Scroll</option>
+              </select>
+            </label>
+            <label class="inline-field">
+              <span>Max Pages (0 = Unlimited)</span>
+              <input type="number" id="scMaxPages" class="input input-sm tabular" min="0" value="0" />
+            </label>
+          </div>
+          <div id="scPaginationSlot" class="slots-grid section-gap-sm"></div>
+          <div class="next-step-bar">
+            <button type="button" class="btn btn-emerald btn-continue" data-goto-sc="run">Continue to Live Scraper &rarr;</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Step 3: Live Scraper Dashboard -->
+      <section id="sc-tab-run" class="tab-panel">
+        <div class="otp-banner" id="scOtpBanner" hidden>
+          <span class="pulse-dot amber"></span>
+          <span id="scOtpText">OTP / CAPTCHA Detected — Solve in Browser, then click Resume</span>
+          <button type="button" class="btn btn-xs btn-emerald" id="scOtpResumeBtn">Resume Now</button>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card glass">
+            <span class="kpi-label">Pages Scraped</span>
+            <strong class="kpi-value tabular" id="scKpiPages">0</strong>
+          </div>
+          <div class="kpi-card glass kpi-emerald">
+            <span class="kpi-label">Rows Extracted</span>
+            <strong class="kpi-value tabular" id="scKpiRows">0</strong>
+          </div>
+          <div class="kpi-card glass kpi-amber">
+            <span class="kpi-label">Duplicates Skipped</span>
+            <strong class="kpi-value tabular" id="scKpiDupes">0</strong>
+          </div>
+          <div class="kpi-card glass kpi-cyan" id="scTimerCard">
+            <div class="kpi-head-row">
+              <span class="kpi-label">Elapsed / Speed</span>
+              <span class="state-chip idle" id="scTimerChip"><span class="chip-dot"></span><span id="scTimerChipText">IDLE</span></span>
+            </div>
+            <strong class="kpi-value tabular" id="scKpiElapsed">00:00</strong>
+          </div>
+        </div>
+
+        <div class="card glass section-gap" id="scStatusCard">
+          <div class="status-row">
+            <div class="status-left">
+              <span class="status-pill ready" id="scStatusPill">READY</span>
+              <span class="status-detail" id="scStatusDetail">Idle</span>
+            </div>
+            <div class="status-right tabular" id="scOutputBadge">No output yet</div>
+          </div>
+
+          <div class="controls-bar">
+            <button type="button" class="btn btn-secondary" id="scTestPageBtn">Test Page 1</button>
+            <button type="button" class="btn btn-emerald" id="scStartBtn">Start Scraping</button>
+            <button type="button" class="btn btn-amber" id="scPauseResumeBtn" disabled>Pause</button>
+            <button type="button" class="btn btn-danger" id="scStopBtn" disabled>Stop</button>
+            <button type="button" class="btn btn-cyan" id="scSendToAutofillBtn" hidden>Send Scraped File to AutoFill &rarr;</button>
+          </div>
+
+          <div class="settings-row">
+            <label class="inline-field">
+              <span>Speed Mode</span>
+              <select id="scPacingSelect" class="input input-sm">
+                <option value="fast">Fast</option>
+                <option value="normal" selected>Normal</option>
+                <option value="human">Human-Safe</option>
+              </select>
+            </label>
+            <label class="inline-field">
+              <span>Max Server Wait</span>
+              <select id="scTimeoutSelect" class="input input-sm">
+                <option value="60000">1 min</option>
+                <option value="180000">3 min</option>
+                <option value="300000">5 min</option>
+                <option value="600000" selected>10 min (Default)</option>
+                <option value="900000">15 min (Max)</option>
+              </select>
+            </label>
+            <label class="toggle-field">
+              <input type="checkbox" id="scAutoResumeOtp" checked />
+              <span>Auto-Resume after OTP</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="card glass section-gap">
+          <div class="card-head">
+            <h2>Live Data Preview (Last 10 Rows)</h2>
+            <span class="hint-chip">SHA-256 Deduplicated</span>
+          </div>
+          <div class="table-wrap" id="scPreviewWrap">
+            <div class="empty-state">Scraped rows will appear here live.</div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== MODE C: CUSTOM RULES (MAX 10 PERSISTENT INTERACTIVE RULES) ==================== -->
+    <main id="rulesView" class="workspace" hidden>
+      <!-- 1. Target Page & Add Rule -->
+      <section class="card glass">
+        <div class="card-head">
+          <h2>Custom Rules</h2>
+          <div class="toolbar-group">
+            <span class="tr-slot-meter" id="trSlotMeter" aria-label="Saved rules capacity">
+              <span class="tr-meter-dots" id="trMeterDots"></span>
+              <strong id="trRuleCountBadge" class="tabular">0 / 10</strong>
+            </span>
+            <button type="button" class="btn btn-xs btn-secondary" id="trResetRuleBtn">Clear Results</button>
+          </div>
+        </div>
+
+        <div class="tr-top-url-row">
+          <input type="text" id="trUrlInput" class="input" placeholder="Website URL (auto-highlights matching ON rule)" />
+          <button type="button" class="btn btn-primary" id="trOpenBrowserBtn">Open Browser</button>
+        </div>
+
+        <!-- Dual Upload Boxes: Left = Script/Rule File, Right = Optional Condition Data (.xlsx / .json) -->
+        <div class="tr-upload-grid">
+          <!-- Left: Rule / Script Upload -->
+          <div class="tr-upload-box">
+            <div class="tr-upload-head">
+              <label>Rule / Script File</label>
+              <span class="tr-format-hint">.rule.json &bull; .json &bull; .js &bull; .user.js</span>
+            </div>
+
+            <div class="tr-upload-empty" id="trScriptEmptyBox">
+              <button type="button" class="btn btn-emerald" id="trBrowseJsBtn">Upload Rule / Script</button>
+              <span class="tr-add-hint">Select any <strong>.rule.json</strong> or <strong>.js</strong> file (max 10 saved rules).</span>
+            </div>
+
+            <div class="tr-staged-file" id="trStagedScriptBox" hidden>
+              <div class="tr-staged-top">
+                <span class="tr-lang-badge l1" id="trStagedKindBadge">RULE JSON</span>
+                <span class="tr-staged-filename" id="trStagedFileName" title="Uploaded file">file.rule.json</span>
+                <span class="hint-chip tabular" id="trStagedMetaChip">0 lines</span>
+              </div>
+              <div class="tr-staged-rename-row">
+                <label class="tr-rename-label" for="trStagedNameInput">Rule Name:</label>
+                <input type="text" id="trStagedNameInput" class="input input-sm" placeholder="Enter rule name..." />
+              </div>
+              <div class="tr-staged-actions">
+                <button type="button" class="btn btn-xs btn-emerald" id="trStagedRunBtn">Run &amp; Save</button>
+                <button type="button" class="btn btn-xs btn-primary" id="trStagedDryRunBtn">Dry-Run &amp; Save</button>
+                <button type="button" class="btn btn-xs btn-secondary" id="trStagedSaveOnlyBtn">Save Only</button>
+                <button type="button" class="btn btn-xs btn-secondary" id="trReplaceJsBtn">Replace</button>
+                <button type="button" class="btn btn-xs btn-danger-ghost" id="trRemoveJsBtn" aria-label="Cancel and remove uploaded script">Remove &times;</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Condition Data File (Excel / JSON) -->
+          <div class="tr-upload-box">
+            <div class="tr-upload-head">
+              <label>Condition Data File (Optional)</label>
+              <span class="tr-format-hint">.xlsx &bull; .xlsm &bull; .json</span>
+            </div>
+
+            <div class="tr-upload-empty" id="trLookupEmptyBox">
+              <button type="button" class="btn btn-primary" id="trBrowseLookupBtn">Upload Excel / JSON</button>
+              <span class="tr-add-hint">Used by <code>.js</code> (<code>window.__AFP_DATA__</code>) &amp; <code>.rule.json</code> conditions.</span>
+            </div>
+
+            <div class="tr-staged-file" id="trLookupBadgeBox" hidden>
+              <div class="tr-staged-top">
+                <span class="tr-lang-badge l2" id="trLookupKindBadge">EXCEL</span>
+                <span class="tr-staged-filename" id="trLookupBadge">file.xlsx</span>
+                <span class="hint-chip tabular" id="trLookupRowsChip">0 rows</span>
+              </div>
+              <div class="tr-staged-actions">
+                <button type="button" class="btn btn-xs btn-secondary" id="trReplaceLookupBtn">Replace</button>
+                <button type="button" class="btn btn-xs btn-danger-ghost" id="trRemoveLookupBtn" aria-label="Remove uploaded data file">Remove &times;</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Compact Condition Options (auto-opens after Excel/JSON upload) -->
+        <div class="settings-row tr-lookup-opts" id="trLookupOpts" hidden>
+          <label class="inline-field">
+            <span>Condition Mode</span>
+            <select id="trLookupMode" class="input input-sm">
+              <option value="allow_list">Allow-List (Only in File)</option>
+              <option value="block_list">Block-List (Skip in File)</option>
+              <option value="enrich">Enrich (Attach File Value)</option>
+              <option value="off">Off (JS Only)</option>
+            </select>
+          </label>
+          <label class="inline-field" id="trLookupSheetWrap" hidden>
+            <span>Sheet</span>
+            <select id="trLookupSheet" class="input input-sm"></select>
+          </label>
+          <label class="inline-field">
+            <span>Web Column</span>
+            <input type="text" id="trLookupPageCol" class="input input-sm" placeholder="e.g. Awaasplus ID" />
+          </label>
+          <label class="inline-field">
+            <span>File Key Col</span>
+            <select id="trLookupKeyCol" class="input input-sm"></select>
+          </label>
+          <label class="inline-field">
+            <span>File Value Col</span>
+            <select id="trLookupValCol" class="input input-sm"></select>
+          </label>
+        </div>
+
+        <!-- Compact Visual Rule Builder (Mouse-Click Picker + Flash Verify) -->
+        <details class="tr-builder-collapse section-gap-sm" id="trBuilderDetails">
+          <summary>
+            <strong>Build / Mark Buttons Visually (Mouse Click)</strong>
+            <span class="hint-chip" id="trBuilderModeChip">New Rule</span>
+          </summary>
+          <div class="tr-builder-body">
+            <div class="tr-builder-top-row">
+              <label class="inline-field">
+                <span>Rule Name</span>
+                <input type="text" id="trBName" class="input input-sm" placeholder="e.g. My Portal Auto Submit" />
+              </label>
+              <label class="inline-field">
+                <span>URL Pattern</span>
+                <input type="text" id="trBUrl" class="input input-sm" placeholder="*example.gov.in*" />
+              </label>
+              <label class="inline-field">
+                <span>Action Mode</span>
+                <select id="trBActionMode" class="input input-sm">
+                  <option value="match_and_submit">Match &amp; Submit</option>
+                  <option value="match_only">Match Only (No Submit)</option>
+                  <option value="action_only">Click / Check Only</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="tr-pick-grid" id="trPickGrid"></div>
+
+            <!-- Dynamic Unlimited Extra Row Fields (3+ checkboxes, inputs, dropdowns, clicks) -->
+            <div class="tr-extra-wrap">
+              <div class="tr-extra-head">
+                <span class="tr-extra-title">Extra Row Fields <strong id="trExtraCountChip" class="hint-chip tabular">0</strong></span>
+                <button type="button" class="btn btn-xs btn-secondary" id="trAddExtraBtn">+ Add Extra Field</button>
+              </div>
+              <div id="trExtraList" class="tr-extra-list"></div>
+              <datalist id="trExtraColHints"></datalist>
+            </div>
+
+            <div class="settings-row tr-builder-cols-row">
+              <label class="inline-field">
+                <span>ID Col</span>
+                <select id="trBIdCol" class="input input-sm"><option value="">— Auto —</option></select>
+              </label>
+              <label class="inline-field">
+                <span>Name Col</span>
+                <select id="trBPrimaryCol" class="input input-sm"><option value="">— Auto —</option></select>
+              </label>
+              <label class="inline-field">
+                <span>2nd Name Col</span>
+                <select id="trBSecondaryCol" class="input input-sm"><option value="">— None —</option></select>
+              </label>
+              <label class="inline-field">
+                <span>Status Col</span>
+                <select id="trBStatusCol" class="input input-sm"><option value="">— None —</option></select>
+              </label>
+              <label class="inline-field">
+                <span>Status Contains</span>
+                <input type="text" id="trBStatusContains" class="input input-sm" placeholder="Optional filter" />
+              </label>
+              <label class="inline-field">
+                <span>Input Value</span>
+                <select id="trBInputMode" class="input input-sm">
+                  <option value="matched_id">Matched ID</option>
+                  <option value="lookup_value">Excel / JSON Value</option>
+                  <option value="matched_text">Matched Text</option>
+                  <option value="primary">Row Name</option>
+                  <option value="constant">Fixed Text</option>
+                </select>
+              </label>
+              <label class="inline-field" id="trBInputConstWrap" hidden>
+                <span>Fixed Text</span>
+                <input type="text" id="trBInputConst" class="input input-sm" placeholder="Text to fill" />
+              </label>
+              <label class="inline-field">
+                <span>Match %</span>
+                <input type="number" id="trBThreshold" class="input input-sm tabular" min="50" max="100" value="90" />
+              </label>
+              <label class="inline-field">
+                <span>Pagination</span>
+                <select id="trBPagMode" class="input input-sm">
+                  <option value="none">Single Page</option>
+                  <option value="next">Next Page Btn</option>
+                  <option value="load_more">Load More Btn</option>
+                  <option value="scroll">Infinite Scroll</option>
+                </select>
+              </label>
+              <label class="inline-field">
+                <span>Max Pages (0=All)</span>
+                <input type="number" id="trBMaxPages" class="input input-sm tabular" min="0" max="5000" value="0" />
+              </label>
+            </div>
+
+            <div class="tr-builder-actions">
+              <button type="button" class="btn btn-xs btn-primary" id="trBDryRunBtn">Dry-Run First (Safe)</button>
+              <button type="button" class="btn btn-xs btn-emerald" id="trBSaveBtn">Save Rule</button>
+              <button type="button" class="btn btn-xs btn-secondary" id="trBInspectBtn">Read Table Columns</button>
+              <button type="button" class="btn btn-xs btn-danger-ghost" id="trBClearBtn">Clear</button>
+              <span class="tr-add-hint">Tip: <strong>Open Browser</strong> &rarr; pick <strong>Table</strong> &amp; buttons &rarr; <strong>Eye</strong> verify &rarr; <strong>Dry-Run First</strong>. (No <code>&lt;table&gt;</code> / div cards? Upload a <code>.js</code> script above.)</span>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <!-- 2. Saved Rules — Interactive Mini-Tool Cards (Max 10) -->
+      <section class="card glass section-gap">
+        <div class="card-head">
+          <h2>My Saved Rules <span class="hint-chip" id="trActiveMatchChip" hidden></span></h2>
+          <div class="toolbar-group">
+            <span class="hint-chip" id="trLibHint">Top (#1) = Protected &bull; Bottom (#10) = Replaced on 11th rule</span>
+            <button type="button" class="btn btn-xs btn-danger-ghost" id="trDeleteAllBtn" hidden>Delete All</button>
+          </div>
+        </div>
+        <div id="trRuleCards" class="tr-rule-cards">
+          <div class="empty-state">
+            <span>No saved rules yet. Click <strong>Upload Rule / Script</strong> to save your first <strong>.rule.json</strong> or <strong>.js</strong> rule permanently (max 10).</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Live Execution & Results -->
+      <section class="card glass section-gap">
+        <div class="tr-run-header">
+          <div class="toolbar-group">
+            <button type="button" class="btn btn-emerald" id="trSubmitApprovedBtn" disabled>Submit Approved (0)</button>
+            <button type="button" class="btn btn-amber" id="trPauseResumeBtn" disabled>Pause</button>
+            <button type="button" class="btn btn-danger" id="trStopBtn" disabled>Stop</button>
+            <button type="button" class="btn btn-secondary" id="trExportReportBtn" disabled>Export .xlsx</button>
+          </div>
+          <div class="tr-kpis-inline">
+            <span class="hint-chip tabular">Scanned: <strong id="trKpiTotal">0</strong></span>
+            <span class="hint-chip tabular">Matched: <strong id="trKpiMatched">0</strong></span>
+            <span class="hint-chip tabular">Done: <strong id="trKpiSubmitted">0</strong></span>
+            <span class="hint-chip tabular">Skipped: <strong id="trKpiSkipped">0</strong></span>
+            <span class="status-pill ready" id="trStatusPill">READY</span>
+          </div>
+        </div>
+        <div class="tr-sub-status">
+          <span class="status-detail" id="trStatusDetail">Select an ON rule above and click <strong>Run</strong> or <strong>Dry-Run</strong>.</span>
+          <span class="tabular hint-chip" id="trCurrentInfo">Idle</span>
+        </div>
+
+        <div class="table-wrap section-gap-sm" id="trPreviewWrap">
+          <div class="empty-state"><span>Results will appear here after you run a saved rule.</span></div>
+        </div>
+
+        <details class="tr-log-collapse section-gap-sm">
+          <summary><strong>Live Log</strong> <button type="button" class="btn btn-xs btn-secondary" id="trClearLogBtn">Clear</button></summary>
+          <div class="log-box" id="trLogBox"></div>
+        </details>
+
+        <input type="hidden" id="trReportPath" value="" />
+        <input type="checkbox" id="trAutoResumeOtp" checked hidden />
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast Stack -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
